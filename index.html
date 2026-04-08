@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MacroAI - Калкулатор на Макронутриенти</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <!-- AOS - Animate on Scroll -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css">
+
+  <!-- Our styles -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Animated background blobs -->
+  <div class="bg-blobs">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+  </div>
+
+  <div id="app">
+    <!-- Header -->
+    <header class="header" data-aos="fade-down">
+      <div class="header-content">
+        <div class="logo">
+          <div class="logo-icon-wrap">
+            <i class="fa-solid fa-brain"></i>
+          </div>
+          <h1>Macro<span class="accent">AI</span></h1>
+        </div>
+        <p class="subtitle"><i class="fa-solid fa-sparkles"></i> Интелигентен калкулатор на макронутриенти</p>
+      </div>
+    </header>
+
+    <!-- Daily Summary Cards -->
+    <section class="summary-section">
+      <div class="summary-header" data-aos="fade-right">
+        <h2><i class="fa-solid fa-chart-pie"></i> Дневен отчет</h2>
+        <span class="date" id="currentDate"></span>
+      </div>
+
+      <!-- Donut Chart + Cards Row -->
+      <div class="summary-row">
+        <div class="chart-container" data-aos="zoom-in" data-aos-delay="100">
+          <canvas id="macroChart"></canvas>
+          <div class="chart-center">
+            <span class="chart-center-value" id="chartCalories">0</span>
+            <span class="chart-center-label">kcal</span>
+          </div>
+        </div>
+        <div class="summary-cards">
+          <div class="summary-card calories" data-aos="fade-up" data-aos-delay="100">
+            <div class="card-icon"><i class="fa-solid fa-fire-flame-curved"></i></div>
+            <div class="card-info">
+              <div class="card-value" id="totalCalories">0</div>
+              <div class="card-label">Калории</div>
+            </div>
+            <div class="card-unit">kcal</div>
+          </div>
+          <div class="summary-card protein" data-aos="fade-up" data-aos-delay="150">
+            <div class="card-icon"><i class="fa-solid fa-dumbbell"></i></div>
+            <div class="card-info">
+              <div class="card-value" id="totalProtein">0</div>
+              <div class="card-label">Протеин</div>
+            </div>
+            <div class="card-unit">g</div>
+          </div>
+          <div class="summary-card carbs" data-aos="fade-up" data-aos-delay="200">
+            <div class="card-icon"><i class="fa-solid fa-bolt"></i></div>
+            <div class="card-info">
+              <div class="card-value" id="totalCarbs">0</div>
+              <div class="card-label">Въглехидрати</div>
+            </div>
+            <div class="card-unit">g</div>
+          </div>
+          <div class="summary-card fat" data-aos="fade-up" data-aos-delay="250">
+            <div class="card-icon"><i class="fa-solid fa-droplet"></i></div>
+            <div class="card-info">
+              <div class="card-value" id="totalFat">0</div>
+              <div class="card-label">Мазнини</div>
+            </div>
+            <div class="card-unit">g</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Macro Distribution Bar -->
+      <div class="macro-bar-container" data-aos="fade-up" data-aos-delay="300">
+        <div class="macro-bar">
+          <div class="macro-bar-segment protein-bar" id="proteinBar" style="width: 0%"></div>
+          <div class="macro-bar-segment carbs-bar" id="carbsBar" style="width: 0%"></div>
+          <div class="macro-bar-segment fat-bar" id="fatBar" style="width: 0%"></div>
+        </div>
+        <div class="macro-bar-labels">
+          <span class="bar-label protein-label"><i class="fa-solid fa-circle"></i> Протеин <span id="proteinPercent">0</span>%</span>
+          <span class="bar-label carbs-label"><i class="fa-solid fa-circle"></i> Въглехидрати <span id="carbsPercent">0</span>%</span>
+          <span class="bar-label fat-label"><i class="fa-solid fa-circle"></i> Мазнини <span id="fatPercent">0</span>%</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Food Input Section -->
+    <section class="input-section" data-aos="fade-up">
+      <h2><i class="fa-solid fa-utensils"></i> Добави храна</h2>
+      <div class="search-container">
+        <div class="search-wrapper">
+          <i class="fa-solid fa-magnifying-glass search-icon"></i>
+          <input
+            type="text"
+            id="foodSearch"
+            placeholder="Търси храна... (напр. пилешко, ориз, банан)"
+            autocomplete="off"
+          >
+          <button class="clear-search" id="clearSearch" style="display: none;"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="search-results" id="searchResults" style="display: none;"></div>
+      </div>
+
+      <!-- Selected Food Display -->
+      <div class="selected-food" id="selectedFood" style="display: none;">
+        <div class="selected-food-header">
+          <span class="selected-food-category" id="selectedCategory"></span>
+          <span class="selected-food-name" id="selectedName"></span>
+          <button class="remove-selected" id="removeSelected"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="grams-input">
+          <label for="gramsInput"><i class="fa-solid fa-weight-scale"></i> Грамаж:</label>
+          <div class="grams-wrapper">
+            <div class="number-spinner">
+              <button type="button" class="spin-btn spin-down" data-target="gramsInput" data-step="1"><i class="fa-solid fa-minus"></i></button>
+              <input type="number" id="gramsInput" value="100" min="1" max="5000" step="1">
+              <button type="button" class="spin-btn spin-up" data-target="gramsInput" data-step="1"><i class="fa-solid fa-plus"></i></button>
+            </div>
+            <span class="grams-unit">g</span>
+          </div>
+          <div class="quick-grams">
+            <button class="quick-gram-btn" data-grams="25">25g</button>
+            <button class="quick-gram-btn" data-grams="50">50g</button>
+            <button class="quick-gram-btn active" data-grams="100">100g</button>
+            <button class="quick-gram-btn" data-grams="150">150g</button>
+            <button class="quick-gram-btn" data-grams="200">200g</button>
+            <button class="quick-gram-btn" data-grams="250">250g</button>
+            <button class="quick-gram-btn" data-grams="300">300g</button>
+            <button class="quick-gram-btn" data-grams="500">500g</button>
+          </div>
+        </div>
+
+        <!-- Preview of macros -->
+        <div class="macro-preview" id="macroPreview">
+          <div class="preview-item">
+            <i class="fa-solid fa-fire-flame-curved preview-icon cal-icon"></i>
+            <span class="preview-value" id="previewCalories">0</span>
+            <span class="preview-label">Калории</span>
+          </div>
+          <div class="preview-item">
+            <i class="fa-solid fa-dumbbell preview-icon prot-icon"></i>
+            <span class="preview-value" id="previewProtein">0g</span>
+            <span class="preview-label">Протеин</span>
+          </div>
+          <div class="preview-item">
+            <i class="fa-solid fa-bolt preview-icon carb-icon"></i>
+            <span class="preview-value" id="previewCarbs">0g</span>
+            <span class="preview-label">Въглехидрати</span>
+          </div>
+          <div class="preview-item">
+            <i class="fa-solid fa-droplet preview-icon fat-icon"></i>
+            <span class="preview-value" id="previewFat">0g</span>
+            <span class="preview-label">Мазнини</span>
+          </div>
+        </div>
+
+        <button class="add-btn" id="addFoodBtn">
+          <i class="fa-solid fa-plus"></i> Добави към дневника
+        </button>
+      </div>
+    </section>
+
+    <!-- Category Browse -->
+    <section class="categories-section" data-aos="fade-up">
+      <h2><i class="fa-solid fa-layer-group"></i> Разгледай по категории</h2>
+      <div class="category-tabs" id="categoryTabs"></div>
+      <div class="category-foods" id="categoryFoods" style="display: none;"></div>
+    </section>
+
+    <!-- Custom Food Section -->
+    <section class="custom-food-section" data-aos="fade-up">
+      <h2><i class="fa-solid fa-flask"></i> Добави своя храна</h2>
+      <p class="section-desc">Обучи AI модела с нови храни</p>
+      <button class="toggle-custom-form" id="toggleCustomForm"><i class="fa-solid fa-plus"></i> Нова храна</button>
+      <div class="custom-food-form" id="customFoodForm" style="display: none;">
+        <div class="form-row">
+          <div class="form-group">
+            <label><i class="fa-solid fa-tag"></i> Име на храната</label>
+            <input type="text" id="customName" placeholder="напр. Протеинов бар">
+          </div>
+        </div>
+        <p class="form-hint"><i class="fa-solid fa-info-circle"></i> Стойности на 100 грама:</p>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Калории (kcal)</label>
+            <input type="number" id="customCalories" placeholder="0" min="0">
+          </div>
+          <div class="form-group">
+            <label>Протеин (g)</label>
+            <input type="number" id="customProtein" placeholder="0" min="0" step="0.1">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Въглехидрати (g)</label>
+            <input type="number" id="customCarbs" placeholder="0" min="0" step="0.1">
+          </div>
+          <div class="form-group">
+            <label>Мазнини (g)</label>
+            <input type="number" id="customFat" placeholder="0" min="0" step="0.1">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Фибри (g)</label>
+            <input type="number" id="customFiber" placeholder="0" min="0" step="0.1">
+          </div>
+        </div>
+        <button class="save-custom-btn" id="saveCustomFood"><i class="fa-solid fa-floppy-disk"></i> Запази в базата</button>
+      </div>
+    </section>
+
+    <!-- Daily Log -->
+    <section class="log-section" data-aos="fade-up">
+      <div class="log-header">
+        <h2><i class="fa-solid fa-clipboard-list"></i> Дневник</h2>
+        <button class="clear-log-btn" id="clearLog"><i class="fa-solid fa-trash-can"></i> Изчисти деня</button>
+      </div>
+      <div class="log-entries" id="logEntries">
+        <div class="empty-log" id="emptyLog">
+          <i class="fa-solid fa-bowl-food empty-icon"></i>
+          <p>Все още няма добавени храни за днес.</p>
+          <p class="empty-hint">Използвай търсачката горе, за да започнеш!</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Goals Section -->
+    <section class="goals-section" data-aos="fade-up">
+      <h2><i class="fa-solid fa-bullseye"></i> Дневни цели</h2>
+      <div class="goals-grid">
+        <div class="goal-item">
+          <label><i class="fa-solid fa-fire-flame-curved"></i> Калории (kcal)</label>
+          <div class="number-spinner">
+            <button type="button" class="spin-btn spin-down" data-target="goalCalories" data-step="50"><i class="fa-solid fa-minus"></i></button>
+            <input type="number" class="goal-input" id="goalCalories" value="2000" min="500" max="10000">
+            <button type="button" class="spin-btn spin-up" data-target="goalCalories" data-step="50"><i class="fa-solid fa-plus"></i></button>
+          </div>
+          <div class="goal-progress">
+            <div class="goal-bar" id="goalCaloriesBar" style="width: 0%"></div>
+          </div>
+          <span class="goal-text" id="goalCaloriesText">0 / 2000</span>
+        </div>
+        <div class="goal-item">
+          <label><i class="fa-solid fa-dumbbell"></i> Протеин (g)</label>
+          <div class="number-spinner">
+            <button type="button" class="spin-btn spin-down" data-target="goalProtein" data-step="5"><i class="fa-solid fa-minus"></i></button>
+            <input type="number" class="goal-input" id="goalProtein" value="150" min="10" max="500">
+            <button type="button" class="spin-btn spin-up" data-target="goalProtein" data-step="5"><i class="fa-solid fa-plus"></i></button>
+          </div>
+          <div class="goal-progress">
+            <div class="goal-bar protein-goal" id="goalProteinBar" style="width: 0%"></div>
+          </div>
+          <span class="goal-text" id="goalProteinText">0 / 150</span>
+        </div>
+        <div class="goal-item">
+          <label><i class="fa-solid fa-bolt"></i> Въглехидрати (g)</label>
+          <div class="number-spinner">
+            <button type="button" class="spin-btn spin-down" data-target="goalCarbs" data-step="5"><i class="fa-solid fa-minus"></i></button>
+            <input type="number" class="goal-input" id="goalCarbs" value="250" min="10" max="1000">
+            <button type="button" class="spin-btn spin-up" data-target="goalCarbs" data-step="5"><i class="fa-solid fa-plus"></i></button>
+          </div>
+          <div class="goal-progress">
+            <div class="goal-bar carbs-goal" id="goalCarbsBar" style="width: 0%"></div>
+          </div>
+          <span class="goal-text" id="goalCarbsText">0 / 250</span>
+        </div>
+        <div class="goal-item">
+          <label><i class="fa-solid fa-droplet"></i> Мазнини (g)</label>
+          <div class="number-spinner">
+            <button type="button" class="spin-btn spin-down" data-target="goalFat" data-step="5"><i class="fa-solid fa-minus"></i></button>
+            <input type="number" class="goal-input" id="goalFat" value="65" min="10" max="300">
+            <button type="button" class="spin-btn spin-up" data-target="goalFat" data-step="5"><i class="fa-solid fa-plus"></i></button>
+          </div>
+          <div class="goal-progress">
+            <div class="goal-bar fat-goal" id="goalFatBar" style="width: 0%"></div>
+          </div>
+          <span class="goal-text" id="goalFatText">0 / 65</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <p><i class="fa-solid fa-brain"></i> MacroAI — Интелигентен калкулатор на макронутриенти</p>
+      <p class="footer-info">База данни: <span id="foodCount">0</span> храни | Данните са приблизителни</p>
+    </footer>
+  </div>
+
+  <!-- Chart.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <!-- AOS -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
+
+  <script src="foodDatabase.js"></script>
+  <script src="aiModel.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
